@@ -1,10 +1,8 @@
 // lib/node-gzip.ts
-// Node-only helpers for working with actual .ORP / .ORS files.
-//
-// If you're bundling for the browser, don't import from this module;
-// instead, handle gzip separately and use parseOrp/parseOrs on the JSON.
+// Helpers for working with actual .ORP / .ORS files using gzip compression.
+// Uses pako for pure JavaScript gzip support (works in Node.js and browsers).
 
-import { gzipSync, gunzipSync } from "node:zlib";
+import pako from "pako";
 import { OrpBoard } from "./orp.ts";
 import { OrsSolution } from "./ors.ts";
 
@@ -19,7 +17,8 @@ function toUint8Array(input: GzipInput): Uint8Array {
  * Parse an ORP board from a gzip-compressed .ORP buffer.
  */
 export function parseOrpFromGzip(buffer: GzipInput): OrpBoard {
-  const json = gunzipSync(toUint8Array(buffer)).toString("utf8");
+  const decompressed = pako.ungzip(toUint8Array(buffer));
+  const json = new TextDecoder().decode(decompressed);
   return OrpBoard.parse(json);
 }
 
@@ -27,7 +26,8 @@ export function parseOrpFromGzip(buffer: GzipInput): OrpBoard {
  * Parse an ORS solution from a gzip-compressed .ORS buffer.
  */
 export function parseOrsFromGzip(buffer: GzipInput): OrsSolution {
-  const json = gunzipSync(toUint8Array(buffer)).toString("utf8");
+  const decompressed = pako.ungzip(toUint8Array(buffer));
+  const json = new TextDecoder().decode(decompressed);
   return OrsSolution.parse(json);
 }
 
@@ -37,7 +37,7 @@ export function parseOrsFromGzip(buffer: GzipInput): OrsSolution {
  */
 export function serializeOrpToGzip(board: OrpBoard): Uint8Array {
   const json = board.getString();
-  return gzipSync(json);
+  return pako.gzip(json);
 }
 
 /**
@@ -46,5 +46,5 @@ export function serializeOrpToGzip(board: OrpBoard): Uint8Array {
  */
 export function serializeOrsToGzip(solution: OrsSolution): Uint8Array {
   const json = solution.getString();
-  return gzipSync(json);
+  return pako.gzip(json);
 }

@@ -9,9 +9,13 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/pako": "^2.0.4",
     "bun-match-svg": "^0.0.14"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "pako": "^2.1.0"
   }
 }
