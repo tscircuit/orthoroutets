@@ -2,7 +2,11 @@
   "name": "orthoroutets",
   "module": "index.ts",
   "type": "module",
-  "private": true,
+  "scripts": {
+    "build": "tsup-node ./lib/index.ts --format esm --dts",
+    "format": "biome format --write .",
+    "format:check": "biome format ."
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "bun-match-svg": "^0.0.14"
