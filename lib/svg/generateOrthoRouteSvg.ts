@@ -2,6 +2,7 @@
 import { stringify, type INode } from "svgson";
 import type { OrpFile } from "../orp-types.ts";
 import type { OrsFile } from "../ors-types.ts";
+import { collectUniqueOrsGeometry } from "./collectUniqueOrsGeometry.ts";
 
 export interface SvgGenerationOptions {
   /** Scale factor: pixels per mm. Default: 10 */
@@ -228,31 +229,7 @@ export function generateOrsSvg(
   }
 
   // Collect all tracks and vias
-  const allTracks: Array<{
-    layer: string;
-    start: { x: number; y: number };
-    end: { x: number; y: number };
-    width: number;
-  }> = [];
-  const allVias: Array<{
-    position: { x: number; y: number };
-    diameter: number;
-    drill: number;
-  }> = [];
-
-  // From by_net structure
-  for (const netGeom of Object.values(ors.geometry.by_net ?? {})) {
-    allTracks.push(...netGeom.tracks);
-    allVias.push(...netGeom.vias);
-  }
-
-  // From flat arrays if present
-  if (ors.geometry.all_tracks) {
-    allTracks.push(...ors.geometry.all_tracks);
-  }
-  if (ors.geometry.all_vias) {
-    allVias.push(...ors.geometry.all_vias);
-  }
+  const { allTracks, allVias } = collectUniqueOrsGeometry(ors.geometry);
 
   // Draw tracks
   if (opts.showTracks) {
@@ -367,28 +344,7 @@ export function generateCombinedSvg(
   }
 
   // Collect tracks and vias from ORS
-  const allTracks: Array<{
-    layer: string;
-    start: { x: number; y: number };
-    end: { x: number; y: number };
-    width: number;
-  }> = [];
-  const allVias: Array<{
-    position: { x: number; y: number };
-    diameter: number;
-    drill: number;
-  }> = [];
-
-  for (const netGeom of Object.values(ors.geometry.by_net ?? {})) {
-    allTracks.push(...netGeom.tracks);
-    allVias.push(...netGeom.vias);
-  }
-  if (ors.geometry.all_tracks) {
-    allTracks.push(...ors.geometry.all_tracks);
-  }
-  if (ors.geometry.all_vias) {
-    allVias.push(...ors.geometry.all_vias);
-  }
+  const { allTracks, allVias } = collectUniqueOrsGeometry(ors.geometry);
 
   // Draw tracks
   if (opts.showTracks) {
